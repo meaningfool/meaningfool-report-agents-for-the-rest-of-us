@@ -1,5 +1,7 @@
 meta:
   title: Agent SDKs for the Rest of Us
+  description: A visual guide to orchestration frameworks, agent SDKs, and agent servers for product builders.
+  url: https://agent-frameworks-report.meaningfool.net
   author: Josselin Perrus
   site: meaningfool.net
   siteUrl: https://meaningfool.net
