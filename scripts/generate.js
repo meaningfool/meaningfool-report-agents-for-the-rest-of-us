@@ -207,6 +207,16 @@ function buildCard(section) {
         </a>`;
 }
 
+function escapeAttr(value) {
+  return String(value ?? '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 // ---------------------------------------------------------------------------
 // Generate all pages
 // ---------------------------------------------------------------------------
@@ -222,6 +232,10 @@ async function main() {
   const sectionTemplate = readFileSync(resolve(TEMPLATES, 'section.html'), 'utf-8');
   const indexTemplate = readFileSync(resolve(TEMPLATES, 'index.html'), 'utf-8');
   const sectionCount = String(sections.length).padStart(2, '0');
+  const siteUrl = meta.url.replace(/\/+$/, '');
+  const metaTitleAttr = escapeAttr(meta.title);
+  const metaDescriptionAttr = escapeAttr(meta.description);
+  const shareImageAlt = escapeAttr(`${meta.title}: ${meta.description}`);
 
   // Build slug → section number map for view transition scripts
   const SLUG_MAP = {};
@@ -266,11 +280,19 @@ async function main() {
 
     const bodyHtml = marked.parse(sectionMd, { breaks: true });
     const pad = String(section.num).padStart(2, '0');
+    const sectionTitleAttr = escapeAttr(section.title);
+    const sectionSummaryAttr = escapeAttr(section.summary || meta.description);
 
     const page = sectionTemplate
       .replaceAll('{{TITLE}}', section.title)
+      .replaceAll('{{TITLE_ATTR}}', sectionTitleAttr)
+      .replaceAll('{{SLUG}}', section.slug)
       .replaceAll('{{NUM}}', pad)
       .replaceAll('{{META_TITLE}}', meta.title)
+      .replaceAll('{{META_TITLE_ATTR}}', metaTitleAttr)
+      .replaceAll('{{META_URL}}', siteUrl)
+      .replaceAll('{{SECTION_SUMMARY_ATTR}}', sectionSummaryAttr)
+      .replaceAll('{{SHARE_IMAGE_ALT}}', shareImageAlt)
       .replace('{{META_SUBJECT}}', meta.subject)
       .replace('{{META_DATE}}', meta.date)
       .replace('{{META_SECTION_COUNT}}', sectionCount)
@@ -290,6 +312,10 @@ async function main() {
   const indexPage = indexTemplate
     .replace('{{CARDS}}', cards)
     .replaceAll('{{META_TITLE}}', meta.title)
+    .replaceAll('{{META_TITLE_ATTR}}', metaTitleAttr)
+    .replaceAll('{{META_DESCRIPTION_ATTR}}', metaDescriptionAttr)
+    .replaceAll('{{META_URL}}', siteUrl)
+    .replaceAll('{{SHARE_IMAGE_ALT}}', shareImageAlt)
     .replace('{{META_AUTHOR}}', meta.author)
     .replace('{{META_SITE}}', meta.site)
     .replace('{{META_SITE_URL}}', meta.siteUrl)
